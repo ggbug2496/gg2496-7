@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="物品借還管理">
+<meta name="theme-color" content="#ffffff">
+<title>物品借出借入使用管理系統</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #16a34a;
+    --success-soft: #f0fdf4;
+    --warning: #d97706;
+    --warning-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --nav-h: 64px;
+    --header-h: 60px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding-top: var(--safe-top);
+  }
+  .header-inner {
+    max-width: 1240px; margin: 0 auto;
+    height: var(--header-h);
+    padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; min-width: 0;
+  }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+  .brand-title {
+    font-size: 17px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-sub {
+    font-size: 11px; color: var(--text-muted); display: block; line-height: 1.2;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* Desktop Nav Tabs */
+  .desktop-nav {
+    max-width: 1240px; margin: 0 auto;
+    padding: 0 16px;
+    display: flex; gap: 4px; overflow-x: auto;
+  }
+  .desktop-nav .nav-tab {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 11px 16px; min-height: 44px;
+    background: none; border: none; border-bottom: 3px solid transparent;
+    color: var(--text-muted); font-size: 14px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; transition: all .15s;
+  }
+  .desktop-nav .nav-tab:hover { color: var(--text); background: var(--surface-2); border-radius: 8px 8px 0 0; }
+  .desktop-nav .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* Mobile Bottom Nav */
+  .mobile-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 4px 4px calc(4px + var(--safe-bottom));
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+  }
+  .mobile-nav-inner {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  }
+  .m-nav-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2px; min-height: 50px; padding: 4px 2px;
+    background: none; border: none; border-radius: 10px;
+    color: var(--text-muted); font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .m-nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+  .m-nav-btn svg { width: 22px; height: 22px; }
+
+  /* Main Container */
+  .app-main {
+    max-width: 1240px; margin: 0 auto;
+    padding: 18px 16px 40px;
+  }
+  .tab-panel { display: none; animation: fadeIn .18s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 8px; margin: 0;
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer; transition: all .15s;
+    display: flex; flex-direction: column; gap: 6px;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+  .kpi-card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--kpi-color, var(--primary));
+  }
+  .kpi-label { font-size: 13px; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .kpi-sub { font-size: 12px; color: var(--text-light); }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px; margin-bottom: 16px;
+  }
+  .qa-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 10px 14px;
+    border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    box-shadow: var(--shadow-sm); transition: all .15s;
+  }
+  .qa-btn:hover { background: var(--surface-2); border-color: var(--border-strong); transform: translateY(-1px); }
+  .qa-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .qa-btn.primary:hover { background: var(--primary-hover); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 44px; padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--text);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+  .btn-success:hover { background: #15803d; }
+  .btn-warning { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn-danger-outline { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  .btn-icon { padding: 8px; min-width: 44px; }
+
+  /* Toolbar / Filters */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px;
+  }
+  .search-wrap {
+    position: relative; flex: 1; min-width: 200px;
+  }
+  .search-wrap svg {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--text-light); pointer-events: none; width: 18px; height: 18px;
+  }
+  .search-input {
+    width: 100%; min-height: 44px; padding: 8px 12px 8px 38px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); font-size: 16px; outline: none;
+  }
+  .search-input:focus, .form-control:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  .filter-select {
+    min-height: 44px; padding: 8px 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); font-size: 15px; outline: none;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .badge-primary { background: var(--primary-soft); color: var(--primary); }
+  .badge-success { background: var(--success-soft); color: var(--success); }
+  .badge-warning { background: var(--warning-soft); color: var(--warning); }
+  .badge-danger { background: var(--danger-soft); color: var(--danger); }
+  .badge-neutral { background: #f1f5f9; color: #475569; }
+
+  /* Tables (Desktop) */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.data-table {
+    width: 100%; border-collapse: collapse; font-size: 14px;
+  }
+  table.data-table th {
+    text-align: left; padding: 11px 12px;
+    background: var(--surface-2); color: var(--text-muted);
+    font-weight: 700; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 12px; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  table.data-table tr:hover td { background: #f8fafc; }
+  table.data-table tr:last-child td { border-bottom: none; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: nowrap; justify-content: flex-end; }
+
+  /* Mobile Card List */
+  .mobile-list { display: none; flex-direction: column; gap: 10px; }
+  .m-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .m-card-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+  }
+  .m-card-title { font-weight: 700; font-size: 15px; color: var(--text); }
+  .m-card-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .m-card-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    background: var(--surface-2); border-radius: 8px; padding: 8px 10px; margin: 10px 0;
+  }
+  .m-stat-label { font-size: 11px; color: var(--text-muted); }
+  .m-stat-val { font-size: 15px; font-weight: 700; color: var(--text); }
+  .m-card-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 8px; }
+  .m-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+  .m-card-actions .btn { flex: 1; min-width: 90px; }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-muted);
+  }
+  .empty-state svg { width: 44px; height: 44px; color: var(--border-strong); margin-bottom: 8px; }
+  .empty-state p { margin: 4px 0 0; font-size: 14px; }
+
+  /* Forms */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 13px; font-weight: 700; color: var(--text); }
+  .form-label .req { color: var(--danger); margin-left: 2px; }
+  .form-control {
+    width: 100%; min-height: 44px; padding: 9px 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    font-size: 16px; outline: none; font-family: inherit;
+  }
+  textarea.form-control { min-height: 80px; resize: vertical; }
+  .form-hint { font-size: 12px; color: var(--text-muted); }
+  .qty-stepper { display: flex; align-items: stretch; gap: 8px; }
+  .qty-stepper .btn { min-width: 48px; font-size: 20px; padding: 0; }
+  .qty-stepper input { text-align: center; font-weight: 700; }
+
+  /* Modals */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-dialog {
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+    width: 100%; max-width: 600px;
+    max-height: 92vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    animation: modalIn .18s ease;
+  }
+  .modal-dialog.lg { max-width: 860px; }
+  .modal-dialog.sm { max-width: 440px; }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+  .modal-body {
+    padding: 18px 20px; overflow-y: auto; flex: 1;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+    padding: 14px 20px; border-top: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed; top: calc(16px + var(--safe-top)); right: 16px; z-index: 200;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px; width: calc(100% - 32px);
+    pointer-events: none;
+  }
+  .toast {
+    background: #1e293b; color: #fff;
+    padding: 12px 16px; border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px;
+    pointer-events: auto; animation: slideIn .2s ease;
+  }
+  .toast.success { background: #15803d; }
+  .toast.warning { background: #b45309; }
+  .toast.danger { background: #b91c1c; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Alert Banner */
+  .alert-box {
+    padding: 12px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; margin-bottom: 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .alert-info { background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+  .alert-warning { background: var(--warning-soft); color: #92400e; border: 1px solid #fde68a; }
+  .alert-danger { background: var(--danger-soft); color: #991b1b; border: 1px solid #fecaca; }
+  .alert-success { background: var(--success-soft); color: #166534; border: 1px solid #bbf7d0; }
+
+  /* Stat list in Settings */
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px;
+  }
+  .stat-mini {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }
+  .stat-mini .v { font-size: 20px; font-weight: 800; color: var(--text); }
+  .stat-mini .k { font-size: 12px; color: var(--text-muted); }
+
+  /* Diff text */
+  .log-detail { font-size: 13px; color: var(--text); word-break: break-word; }
+  .log-diff { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .quick-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 768px) {
+    .desktop-nav { display: none; }
+    .mobile-nav { display: block; }
+    .app-main { padding: 14px 12px calc(88px + var(--safe-bottom)); }
+    .card { padding: 14px; }
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .kpi-card:last-child { grid-column: 1 / -1; }
+    .kpi-value { font-size: 24px; }
+    .desktop-table-wrap { display: none; }
+    .mobile-list { display: flex; }
+    .form-grid { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    .modal-backdrop { padding: 10px; align-items: flex-end; }
+    .modal-dialog { max-height: 92vh; border-radius: 18px 18px 12px 12px; }
+    .brand-sub { display: none; }
+    .brand-title { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- Header -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      </div>
+      <div style="min-width:0">
+        <div class="brand-title">物品借出借入使用管理系統</div>
+        <span class="brand-sub">單機離線版・資料儲存於此裝置瀏覽器</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="backupBadge" class="badge badge-warning" style="display:none; cursor:pointer;" onclick="openBackupModal()">尚未備份</span>
+      <button class="btn btn-sm" onclick="openBackupModal()" title="備份與設定">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="hide-xs">備份/設定</span>
+      </button>
+    </div>
+  </div>
+  <!-- Desktop Tabs -->
+  <nav class="desktop-nav" aria-label="主導覽">
+    <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      總覽
+    </button>
+    <button class="nav-tab" data-tab="items" onclick="switchTab('items')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      物品庫存
+    </button>
+    <button class="nav-tab" data-tab="loans" onclick="switchTab('loans')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      借還登記
+    </button>
+    <button class="nav-tab" data-tab="borrowers" onclick="switchTab('borrowers')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      人員管理
+    </button>
+    <button class="nav-tab" data-tab="logs" onclick="switchTab('logs')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      異動紀錄
+    </button>
+  </nav>
+</header>
+
+<!-- Main -->
+<main class="app-main">
+
+  <!-- 1. 總覽 -->
+  <section id="tab-overview" class="tab-panel active">
+    <div id="kpiGrid" class="kpi-grid"></div>
+
+    <div class="quick-actions">
+      <button class="qa-btn primary" onclick="openLoanModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        登記借出
+      </button>
+      <button class="qa-btn" onclick="openItemModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        新增物品
+      </button>
+      <button class="qa-btn" onclick="triggerExcelImport()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+        匯入 Excel 清單
+      </button>
+      <button class="qa-btn" onclick="exportBackupJson()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        立即備份
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">目前借出中／逾期提醒</h2>
+        <button class="btn btn-sm" onclick="switchTab('loans')">查看全部紀錄 →</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="ovSearch" class="search-input" placeholder="搜尋品名、編號、借用人、用途..." oninput="renderOverviewLoans()">
+        </div>
+        <select id="ovStatus" class="filter-select" onchange="renderOverviewLoans()">
+          <option value="active">全部未還</option>
+          <option value="borrowed">借出中（未逾期）</option>
+          <option value="overdue">已逾期</option>
+        </select>
+      </div>
+      <div class="table-wrap desktop-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>物品</th>
+              <th>借用人員</th>
+              <th class="text-center">未還 / 借出</th>
+              <th>借出日期</th>
+              <th>預計歸還</th>
+              <th>狀態</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="ovTableBody"></tbody>
+        </table>
+      </div>
+      <div id="ovMobileList" class="mobile-list"></div>
+    </div>
+  </section>
+
+  <!-- 2. 物品庫存 -->
+  <section id="tab-items" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">物品庫存管理</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="downloadExcelTemplate()">下載 Excel 範本</button>
+          <button class="btn btn-sm" onclick="triggerExcelImport()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            匯入 Excel/CSV
+          </button>
+          <button class="btn btn-sm" onclick="exportItemsExcel()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            匯出清單
+          </button>
+          <button class="btn btn-sm btn-primary" onclick="openItemModal()">+ 新增物品</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="itemSearch" class="search-input" placeholder="搜尋編號、品名、分類、存放位置..." oninput="renderItems()">
+        </div>
+        <select id="itemCatFilter" class="filter-select" onchange="renderItems()">
+          <option value="">全部分類</option>
+        </select>
+        <select id="itemStatusFilter" class="filter-select" onchange="renderItems()">
+          <option value="all">全部狀態</option>
+          <option value="available">有庫存可借</option>
+          <option value="all_out">全數借出</option>
+          <option value="disabled">維修中／停用</option>
+        </select>
+      </div>
+
+      <div class="table-wrap desktop-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>編號</th>
+              <th>品名</th>
+              <th>分類</th>
+              <th>存放位置</th>
+              <th class="text-right">總數</th>
+              <th class="text-right">可借</th>
+              <th class="text-right">借出中</th>
+              <th>單位</th>
+              <th>狀態</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="itemsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="itemsMobileList" class="mobile-list"></div>
+    </div>
+  </section>
+
+  <!-- 3. 借還登記 -->
+  <section id="tab-loans" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">借還登記紀錄</h2>
+        <button class="btn btn-sm btn-primary" onclick="openLoanModal()">+ 登記借出</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="loanSearch" class="search-input" placeholder="搜尋品名、編號、借用人員、用途..." oninput="renderLoans()">
+        </div>
+        <select id="loanStatusFilter" class="filter-select" onchange="renderLoans()">
+          <option value="all">全部紀錄</option>
+          <option value="borrowed">借出中</option>
+          <option value="partial">部分歸還</option>
+          <option value="returned">已歸還</option>
+          <option value="overdue">已逾期</option>
+        </select>
+      </div>
+      <div class="table-wrap desktop-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>物品</th>
+              <th>借用人員</th>
+              <th class="text-center">借出 / 已還 / 未還</th>
+              <th>借出時間</th>
+              <th>預計歸還</th>
+              <th>用途/備註</th>
+              <th>狀態</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="loansTableBody"></tbody>
+        </table>
+      </div>
+      <div id="loansMobileList" class="mobile-list"></div>
+    </div>
+  </section>
+
+  <!-- 4. 人員管理 -->
+  <section id="tab-borrowers" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">借用人員管理</h2>
+        <button class="btn btn-sm btn-primary" onclick="openBorrowerModal()">+ 新增人員</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="borrowerSearch" class="search-input" placeholder="搜尋姓名、部門/單位、電話..." oninput="renderBorrowers()">
+        </div>
+      </div>
+      <div class="table-wrap desktop-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>部門 / 單位</th>
+              <th>電話 / 分機</th>
+              <th>狀態</th>
+              <th class="text-center">目前借出</th>
+              <th class="text-center">逾期</th>
+              <th class="text-center">歷史次數</th>
+              <th class="text-right">操作</th>
+            </tr>
+          </thead>
+          <tbody id="borrowersTableBody"></tbody>
+        </table>
+      </div>
+      <div id="borrowersMobileList" class="mobile-list"></div>
+    </div>
+  </section>
+
+  <!-- 5. 異動紀錄 -->
+  <section id="tab-logs" class="tab-panel">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">完整異動稽核紀錄</h2>
+        <button class="btn btn-sm" onclick="exportLogsExcel()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          匯出異動紀錄
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="logSearch" class="search-input" placeholder="搜尋品名、編號、人員、原因、內容..." oninput="renderLogs()">
+        </div>
+        <select id="logTypeFilter" class="filter-select" onchange="renderLogs()">
+          <option value="all">全部異動類型</option>
+          <option value="item_add">物品新增</option>
+          <option value="item_edit">物品編輯</option>
+          <option value="item_delete">物品刪除</option>
+          <option value="qty_adjust">數量調整</option>
+          <option value="excel_import">Excel 匯入</option>
+          <option value="loan_out">借出登記</option>
+          <option value="loan_return">部分/全部歸還</option>
+          <option value="loan_edit">借還修改</option>
+          <option value="borrower_change">人員異動</option>
+          <option value="system">備份/還原/重置</option>
+        </select>
+        <input type="date" id="logDateStart" class="filter-select" onchange="renderLogs()" title="開始日期">
+        <input type="date" id="logDateEnd" class="filter-select" onchange="renderLogs()" title="結束日期">
+      </div>
+      <div id="logsCountInfo" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></div>
+      <div class="table-wrap desktop-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:155px">時間</th>
+              <th style="width:110px">類型</th>
+              <th style="width:180px">對象 / 摘要</th>
+              <th>詳細內容與變更前後</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody"></tbody>
+        </table>
+      </div>
+      <div id="logsMobileList" class="mobile-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Mobile Bottom Nav -->
+<nav class="mobile-nav" aria-label="手機底部導覽">
+  <div class="mobile-nav-inner">
+    <button class="m-nav-btn active" data-tab="overview" onclick="switchTab('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      <span>總覽</span>
+    </button>
+    <button class="m-nav-btn" data-tab="items" onclick="switchTab('items')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      <span>物品</span>
+    </button>
+    <button class="m-nav-btn" data-tab="loans" onclick="switchTab('loans')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+      <span>借還</span>
+    </button>
+    <button class="m-nav-btn" data-tab="borrowers" onclick="switchTab('borrowers')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>人員</span>
+    </button>
+    <button class="m-nav-btn" data-tab="logs" onclick="switchTab('logs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+      <span>紀錄</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleExcelFileSelect(event)">
+<input type="file" id="jsonBackupInput" accept=".json" style="display:none" onchange="handleBackupFileSelect(event)">
+
+<!-- Reusable Modal: Item Add/Edit -->
+<div id="itemModal" class="modal-backdrop">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title" id="itemModalTitle">新增物品</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('itemModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="itemId">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">物品編號</label>
+          <input type="text" id="itemCode" class="form-control mono" placeholder="留白自動產生，如 IT-007">
+        </div>
+        <div class="form-group">
+          <label class="form-label">品名 <span class="req">*</span></label>
+          <input type="text" id="itemName" class="form-control" placeholder="例如：無線電動起子機">
+        </div>
+        <div class="form-group">
+          <label class="form-label">分類</label>
+          <input type="text" id="itemCategory" class="form-control" list="categoryDatalist" placeholder="選擇或自行輸入分類">
+          <datalist id="categoryDatalist"></datalist>
+        </div>
+        <div class="form-group">
+          <label class="form-label">存放位置</label>
+          <input type="text" id="itemLocation" class="form-control" placeholder="例如：工具室 A 櫃">
+        </div>
+        <div class="form-group" id="itemInitialQtyGroup">
+          <label class="form-label">初始總數量 <span class="req">*</span></label>
+          <input type="number" id="itemTotalQty" class="form-control" min="0" step="1" value="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">單位</label>
+          <input type="text" id="itemUnit" class="form-control" placeholder="例如：把、台、組、個" value="個">
+        </div>
+        <div class="form-group">
+          <label class="form-label">狀態</label>
+          <select id="itemStatus" class="form-control">
+            <option value="正常">正常</option>
+            <option value="維修中">維修中</option>
+            <option value="停用">停用</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">備註</label>
+          <textarea id="itemNote" class="form-control" placeholder="規格、序號、注意事項等..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('itemModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveItem()">儲存物品</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Quantity Adjust -->
+<div id="qtyModal" class="modal-backdrop">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title">數量變動（庫存調整）</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('qtyModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="qtyItemId">
+      <div class="alert-box alert-info" id="qtyItemSummary"></div>
+      <div class="form-group">
+        <label class="form-label">變動類型</label>
+        <select id="qtyMode" class="form-control" onchange="updateQtyPreview()">
+          <option value="add">增加（入庫／新購）</option>
+          <option value="sub">減少（損耗／報廢／遺失）</option>
+          <option value="set">直接修正為指定總數（盤點）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">數量 <span class="req">*</span></label>
+        <div class="qty-stepper">
+          <button class="btn" type="button" onclick="stepInput('qtyAmount', -1, 0)">−</button>
+          <input type="number" id="qtyAmount" class="form-control" min="0" step="1" value="1" oninput="updateQtyPreview()">
+          <button class="btn" type="button" onclick="stepInput('qtyAmount', 1, 0)">+</button>
+        </div>
+      </div>
+      <div id="qtyPreview" class="form-hint" style="margin-bottom:12px; font-weight:700;"></div>
+      <div class="form-group">
+        <label class="form-label">變動原因 / 說明 <span class="req">*</span></label>
+        <input type="text" id="qtyReason" class="form-control" placeholder="例如：年度採購補充、損壞報廢、盤點修正">
+      </div>
+      <div class="form-group">
+        <label class="form-label">經手人（選填）</label>
+        <input type="text" id="qtyOperator" class="form-control" placeholder="例如：林管理員">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('qtyModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveQtyAdjust()">確認調整</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Loan Out -->
+<div id="loanModal" class="modal-backdrop">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">登記借出</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('loanModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">選擇物品 <span class="req">*</span></label>
+        <select id="loanItemId" class="form-control" onchange="onLoanItemChange()"></select>
+        <div id="loanItemAvailHint" class="form-hint"></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">借出數量 <span class="req">*</span></label>
+          <div class="qty-stepper">
+            <button class="btn" type="button" onclick="stepInput('loanQty', -1, 1)">−</button>
+            <input type="number" id="loanQty" class="form-control" min="1" step="1" value="1">
+            <button class="btn" type="button" onclick="stepInput('loanQty', 1, 1)">+</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">借出日期時間 <span class="req">*</span></label>
+          <input type="datetime-local" id="loanDate" class="form-control">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">借用人員 <span class="req">*</span></label>
+        <input type="text" id="loanBorrowerInput" class="form-control" list="borrowerDatalist" placeholder="選擇現有人員，或直接輸入新姓名" oninput="onBorrowerInputChange()">
+        <datalist id="borrowerDatalist"></datalist>
+        <div id="newBorrowerFields" style="display:none; margin-top:8px; padding:10px; background:var(--primary-soft); border-radius:10px;">
+          <div class="form-hint" style="color:#1e40af; font-weight:700; margin-bottom:6px;">偵測為新人員，儲存借出時將自動加入人員名冊：</div>
+          <div class="form-grid">
+            <input type="text" id="newBorrowerDept" class="form-control" placeholder="部門/單位（選填）">
+            <input type="text" id="newBorrowerPhone" class="form-control" placeholder="電話/分機（選填）">
+          </div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">預計歸還日期（選填）</label>
+          <input type="date" id="loanDueDate" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">用途 / 備註</label>
+          <input type="text" id="loanPurpose" class="form-control" placeholder="例如：工地施工、會議簡報">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('loanModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveLoanOut()">確認借出</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Return Loan -->
+<div id="returnModal" class="modal-backdrop">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title">歸還 / 部分歸還</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('returnModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="returnLoanId">
+      <div id="returnSummary" class="alert-box alert-info"></div>
+      <div class="form-group">
+        <label class="form-label">本次歸還數量 <span class="req">*</span></label>
+        <div class="qty-stepper">
+          <button class="btn" type="button" onclick="stepInput('returnQty', -1, 1)">−</button>
+          <input type="number" id="returnQty" class="form-control" min="1" step="1" value="1">
+          <button class="btn" type="button" onclick="stepInput('returnQty', 1, 1)">+</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">歸還日期時間</label>
+        <input type="datetime-local" id="returnDate" class="form-control">
+      </div>
+      <div class="form-group">
+        <label class="form-label">歸還狀態 / 備註</label>
+        <input type="text" id="returnNote" class="form-control" placeholder="例如：正常歸還、外觀輕微刮傷、少一條線">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('returnModal')">取消</button>
+      <button class="btn btn-success" onclick="saveLoanReturn()">確認歸還</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit Loan -->
+<div id="editLoanModal" class="modal-backdrop">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">編輯借還紀錄</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('editLoanModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editLoanId">
+      <div id="editLoanItemInfo" class="alert-box alert-info"></div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">借用人員姓名 <span class="req">*</span></label>
+          <input type="text" id="editLoanBorrower" class="form-control" list="borrowerDatalist">
+        </div>
+        <div class="form-group">
+          <label class="form-label">借出總數量 <span class="req">*</span></label>
+          <input type="number" id="editLoanQty" class="form-control" min="1" step="1">
+          <div id="editLoanQtyHint" class="form-hint"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">預計歸還日期</label>
+          <input type="date" id="editLoanDueDate" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">用途 / 備註</label>
+          <input type="text" id="editLoanPurpose" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('editLoanModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveEditLoan()">儲存變更</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Borrower Add/Edit -->
+<div id="borrowerModal" class="modal-backdrop">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="borrowerModalTitle">新增借用人員</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('borrowerModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="borrowerId">
+      <div class="form-group">
+        <label class="form-label">姓名 <span class="req">*</span></label>
+        <input type="text" id="borrowerName" class="form-control" placeholder="例如：王小明">
+      </div>
+      <div class="form-group">
+        <label class="form-label">部門 / 單位</label>
+        <input type="text" id="borrowerDept" class="form-control" placeholder="例如：維修部">
+      </div>
+      <div class="form-group">
+        <label class="form-label">電話 / 分機</label>
+        <input type="text" id="borrowerPhone" class="form-control" placeholder="例如：0912-345-678 / 分機 102">
+      </div>
+      <div class="form-group">
+        <label class="form-label">狀態</label>
+        <select id="borrowerStatus" class="form-control">
+          <option value="啟用">啟用</option>
+          <option value="停用">停用</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('borrowerModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveBorrower()">儲存人員</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Borrower Detail -->
+<div id="borrowerDetailModal" class="modal-backdrop">
+  <div class="modal-dialog lg">
+    <div class="modal-header">
+      <h3 class="modal-title" id="bdTitle">人員借用明細</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('borrowerDetailModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body" id="bdBody"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('borrowerDetailModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Excel Import Preview -->
+<div id="excelPreviewModal" class="modal-backdrop">
+  <div class="modal-dialog lg">
+    <div class="modal-header">
+      <h3 class="modal-title">Excel / CSV 匯入預覽確認</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('excelPreviewModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="excelPreviewInfo" class="alert-box alert-info"></div>
+      <div class="form-group">
+        <label class="form-label">重複物品處理方式（依「編號」或「品名」比對）</label>
+        <select id="excelDuplicateMode" class="form-control">
+          <option value="skip">略過重複物品（僅新增清單中沒有的品項）</option>
+          <option value="overwrite">覆蓋基本資料並更新總數量</option>
+          <option value="add_qty">保留基本資料並累加總數量</option>
+        </select>
+      </div>
+      <div class="table-wrap" style="max-height:300px; border:1px solid var(--border); border-radius:10px;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>編號</th><th>品名</th><th>分類</th><th>總數</th><th>單位</th><th>位置</th><th>狀態</th>
+            </tr>
+          </thead>
+          <tbody id="excelPreviewBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('excelPreviewModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmExcelImport()">確認匯入資料</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Backup & Settings -->
+<div id="backupModal" class="modal-backdrop">
+  <div class="modal-dialog lg">
+    <div class="modal-header">
+      <h3 class="modal-title">備份與系統設定</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('backupModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="stat-strip" id="backupStats"></div>
+      <div id="backupStorageInfo" class="alert-box alert-info"></div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:12px; margin-bottom:16px;">
+        <div class="card" style="margin:0;">
+          <h4 class="card-title" style="margin-bottom:8px;">完整 JSON 備份匯出</h4>
+          <p class="form-hint" style="margin:0 0 12px;">將所有物品、人員、借還紀錄與異動日誌打包下載為 `.json` 檔案，方便保存或跨裝置轉移。</p>
+          <button class="btn btn-primary" style="width:100%;" onclick="exportBackupJson()">匯出完整備份檔 (.json)</button>
+        </div>
+        <div class="card" style="margin:0;">
+          <h4 class="card-title" style="margin-bottom:8px;">完整 JSON 備份匯入（還原）</h4>
+          <p class="form-hint" style="margin:0 0 12px;">選取先前匯出的備份檔，可預覽筆數並選擇「完全覆蓋」或「智慧合併」。</p>
+          <button class="btn" style="width:100%;" onclick="document.getElementById('jsonBackupInput').click()">選擇備份檔還原</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin:0 0 16px;">
+        <h4 class="card-title" style="margin-bottom:10px;">本機資料操作</h4>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" onclick="confirmLoadDemo()">重新載入示範資料</button>
+          <button class="btn btn-danger-outline" onclick="confirmClearAll()">清空所有資料</button>
+        </div>
+      </div>
+
+      <div class="alert-box alert-warning" style="margin:0;">
+        <div>
+          <strong>跨裝置使用與離線保存說明：</strong><br>
+          1. 本系統為單機離線架構，資料儲存在「各裝置瀏覽器本機（localStorage）」。<br>
+          2. 電腦、Android 與 iOS 之間轉移資料，請使用「匯出 JSON 備份檔」再於另一台裝置「還原」。<br>
+          3. iOS Safari 使用者可點「分享 → 加入主畫面」當作 App 使用，並建議每週定期備份一次，避免清除瀏覽器紀錄導致資料遺失。
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('backupModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: JSON Restore Preview -->
+<div id="restorePreviewModal" class="modal-backdrop">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title">還原備份確認</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('restorePreviewModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="restorePreviewInfo" class="alert-box alert-info"></div>
+      <div class="form-group">
+        <label class="form-label">還原方式</label>
+        <select id="restoreMode" class="form-control">
+          <option value="overwrite">完全覆蓋還原（以備份檔取代目前全部資料）</option>
+          <option value="merge">智慧合併（依 ID 去重，保留較新修改）</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('restorePreviewModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmRestoreBackup()">確認還原</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Custom Confirm -->
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal-dialog sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirmTitle">確認操作</h3>
+      <button class="btn btn-ghost btn-icon" onclick="closeModal('confirmModal')" aria-label="關閉">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" style="margin:0; font-size:15px;"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('confirmModal')">取消</button>
+      <button class="btn btn-danger" id="confirmOkBtn">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- Optional SheetJS CDN (gracefully falls back to built-in offline parser/CSV) -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" async></script>
+
+<script>
+/* =========================================================
+   Constants & State
+========================================================= */
+const STORAGE_KEY = 'offline_item_loan_manager_v1';
+const SCHEMA_VERSION = 1;
+
+let state = {
+  items: [],
+  borrowers: [],
+  loans: [],
+  logs: [],
+  meta: { lastBackupAt: null, initialized: false }
+};
+
+let pendingExcelRows = [];
+let pendingBackupData = null;
+let confirmCallback = null;
+
+/* =========================================================
+   Utilities
+========================================================= */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function uid(prefix = 'id') {
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+function nowISO() { return new Date().toISOString(); }
+
+function toLocalDatetimeInput(isoOrDate) {
+  const d = isoOrDate ? new Date(isoOrDate) : new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function todayDateStr() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return escapeHtml(iso);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function fmtDate(str) {
+  if (!str) return '—';
+  return str.replace(/-/g, '/').slice(0, 10);
+}
+
+function showToast(msg, type = 'default', duration = 2800) {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(-6px)';
+    el.style.transition = 'all .2s';
+    setTimeout(() => el.remove(), 220);
+  }, duration);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function askConfirm(title, message, onOk, okLabel = '確認', isDanger = true) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMessage').textContent = message;
+  const btn = document.getElementById('confirmOkBtn');
+  btn.textContent = okLabel;
+  btn.className = isDanger ? 'btn btn-danger' : 'btn btn-primary';
+  confirmCallback = onOk;
+  openModal('confirmModal');
+}
+document.getElementById('confirmOkBtn').addEventListener('click', () => {
+  const cb = confirmCallback;
+  closeModal('confirmModal');
+  confirmCallback = null;
+  if (cb) cb();
+});
+
+function stepInput(id, delta, min = 0) {
+  const el = document.getElementById(id);
+  const val = parseInt(el.value || '0', 10) + delta;
+  el.value = Math.max(min, val);
+  el.dispatchEvent(new Event('input'));
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1500);
+}
+
+/* =========================================================
+   Persistence (localStorage)
+========================================================= */
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast('本機儲存空間已滿或受限制，請立即匯出 JSON 備份！', 'danger', 5000);
+  }
+  updateBackupBadge();
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items)) {
+        state = {
+          items: parsed.items || [],
+          borrowers: parsed.borrowers || [],
+          loans: parsed.loans || [],
+          logs: parsed.logs || [],
+          meta: parsed.meta || { lastBackupAt: null, initialized: true }
+        };
+        return;
+      }
+    }
+  } catch (e) {
+    showToast('讀取本機資料失敗，已載入示範資料', 'warning');
+  }
+  loadDemoData(false);
+}
+
+function addLog(type, target, detail, diff = '') {
+  state.logs.unshift({
+    id: uid('log'),
+    timestamp: nowISO(),
+    type,
+    target,
+    detail,
+    diff
+  });
+}
+
+function getDemoData() {
+  const now = new Date();
+  const daysAgo = n => new Date(now.getTime() - n * 86400000).toISOString();
+  const dateOffset = n => {
+    const d = new Date(now.getTime() + n * 86400000);
+    const pad = x => String(x).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+
+  const items = [
+    { id: 'itm_1', code: 'IT-001', name: '無線電動起子機', category: '電動工具', location: '工具室 A 櫃', unit: '把', totalQty: 4, status: '正常', note: '附 18V 電池 2 顆', updatedAt: nowISO() },
+    { id: 'itm_2', code: 'IT-002', name: '數位雷射測距儀', category: '量測儀器', location: '工具室 B 櫃', unit: '台', totalQty: 3, status: '正常', note: '最大測量距離 50m', updatedAt: nowISO() },
+    { id: 'itm_3', code: 'IT-003', name: '伸縮鋁梯（3.8m）', category: '現場設備', location: '倉庫 1F 靠牆', unit: '座', totalQty: 2, status: '正常', note: '使用前請確認卡榫', updatedAt: nowISO() },
+    { id: 'itm_4', code: 'IT-004', name: 'HDMI 簡報轉接線組', category: '資訊設備', location: '行政櫃檯抽屜', unit: '組', totalQty: 6, status: '正常', note: '含 Type-C 轉接頭', updatedAt: nowISO() },
+    { id: 'itm_5', code: 'IT-005', name: '攜帶式無線投影機', category: '資訊設備', location: '會議室設備櫃', unit: '台', totalQty: 2, status: '正常', note: '含遙控器與電源線', updatedAt: nowISO() },
+    { id: 'itm_6', code: 'IT-006', name: '工業級延長線（15m）', category: '線材配件', location: '倉庫 1F 鐵架', unit: '條', totalQty: 5, status: '正常', note: '附過載保護開關', updatedAt: nowISO() }
+  ];
+
+  const borrowers = [
+    { id: 'brw_1', name: '陳志豪', dept: '工務維修部', phone: '0912-345-678', status: '啟用', updatedAt: nowISO() },
+    { id: 'brw_2', name: '林怡君', dept: '行政企劃部', phone: '分機 204', status: '啟用', updatedAt: nowISO() },
+    { id: 'brw_3', name: '張家瑋', dept: '業務專案部', phone: '0933-882-119', status: '啟用', updatedAt: nowISO() }
+  ];
+
+  const loans = [
+    {
+      id: 'ln_1', itemId: 'itm_1', itemCode: 'IT-001', itemName: '無線電動起子機',
+      borrowerId: 'brw_1', borrowerName: '陳志豪',
+      qtyBorrowed: 2, qtyReturned: 0,
+      borrowedAt: daysAgo(5), dueDate: dateOffset(-2),
+      purpose: 'B 棟冷氣支架安裝', returnNote: '', updatedAt: daysAgo(5)
+    },
+    {
+      id: 'ln_2', itemId: 'itm_5', itemCode: 'IT-005', itemName: '攜帶式無線投影機',
+      borrowerId: 'brw_2', borrowerName: '林怡君',
+      qtyBorrowed: 1, qtyReturned: 0,
+      borrowedAt: daysAgo(1), dueDate: dateOffset(3),
+      purpose: '外部客戶簡報會議', returnNote: '', updatedAt: daysAgo(1)
+    },
+    {
+      id: 'ln_3', itemId: 'itm_4', itemCode: 'IT-004', itemName: 'HDMI 簡報轉接線組',
+      borrowerId: 'brw_3', borrowerName: '張家瑋',
+      qtyBorrowed: 2, qtyReturned: 2,
+      borrowedAt: daysAgo(7), dueDate: dateOffset(-4),
+      returnedAt: daysAgo(4), purpose: '教育訓練簡報', returnNote: '正常歸還', updatedAt: daysAgo(4)
+    }
+  ];
+
+  const logs = [
+    { id: 'log_1', timestamp: daysAgo(7), type: 'loan_out', target: 'IT-004 HDMI 簡報轉接線組', detail: '張家瑋 借出 2 組', diff: '用途：教育訓練簡報' },
+    { id: 'log_2', timestamp: daysAgo(5), type: 'loan_out', target: 'IT-001 無線電動起子機', detail: '陳志豪 借出 2 把', diff: '用途：B 棟冷氣支架安裝' },
+    { id: 'log_3', timestamp: daysAgo(4), type: 'loan_return', target: 'IT-004 HDMI 簡報轉接線組', detail: '張家瑋 歸還 2 組（已全部歸還）', diff: '備註：正常歸還' },
+    { id: 'log_4', timestamp: daysAgo(1), type: 'loan_out', target: 'IT-005 攜帶式無線投影機', detail: '林怡君 借出 1 台', diff: '用途：外部客戶簡報會議' },
+    { id: 'log_5', timestamp: daysAgo(10), type: 'system', target: '系統初始化', detail: '自動載入示範資料（6 筆物品、3 位人員）', diff: '' }
+  ];
+
+  return { items, borrowers, loans, logs, meta: { lastBackupAt: null, initialized: true } };
+}
+
+function loadDemoData(withToast = true) {
+  state = getDemoData();
+  saveState();
+  renderAll();
+  if (withToast) showToast('已重新載入示範資料', 'success');
+}
+
+/* =========================================================
+   Calculations
+========================================================= */
+function getItemBorrowedQty(itemId) {
+  return state.loans
+    .filter(l => l.itemId === itemId)
+    .reduce((sum, l) => sum + Math.max(0, l.qtyBorrowed - l.qtyReturned), 0);
+}
+
+function getItemAvailableQty(item) {
+  return Math.max(0, (item.totalQty || 0) - getItemBorrowedQty(item.id));
+}
+
+function getLoanStatus(loan) {
+  const remaining = loan.qtyBorrowed - loan.qtyReturned;
+  if (remaining <= 0) return 'returned';
+  if (loan.dueDate && loan.dueDate < todayDateStr()) return 'overdue';
+  if (loan.qtyReturned > 0) return 'partial';
+  return 'borrowed';
+}
+
+function loanStatusBadge(status) {
+  const map = {
+    borrowed: '<span class="badge badge-warning">借出中</span>',
+    partial: '<span class="badge badge-primary">部分歸還</span>',
+    returned: '<span class="badge badge-success">已歸還</span>',
+    overdue: '<span class="badge badge-danger">已逾期</span>'
+  };
+  return map[status] || '';
+}
+
+function logTypeBadge(type) {
+  const map = {
+    item_add: ['物品新增', 'badge-primary'],
+    item_edit: ['物品編輯', 'badge-neutral'],
+    item_delete: ['物品刪除', 'badge-danger'],
+    qty_adjust: ['數量調整', 'badge-warning'],
+    excel_import: ['Excel 匯入', 'badge-primary'],
+    loan_out: ['借出登記', 'badge-warning'],
+    loan_return: ['歸還登記', 'badge-success'],
+    loan_edit: ['借還修改', 'badge-neutral'],
+    borrower_change: ['人員異動', 'badge-neutral'],
+    system: ['系統操作', 'badge-neutral']
+  };
+  const [label, cls] = map[type] || ['其他', 'badge-neutral'];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function updateBackupBadge() {
+  const badge = document.getElementById('backupBadge');
+  if (!state.meta.lastBackupAt) {
+    badge.style.display = 'inline-flex';
+    badge.className = 'badge badge-warning';
+    badge.textContent = '尚未備份';
+    return;
+  }
+  const days = Math.floor((Date.now() - new Date(state.meta.lastBackupAt).getTime()) / 86400000);
+  if (days >= 7) {
+    badge.style.display = 'inline-flex';
+    badge.className = 'badge badge-warning';
+    badge.textContent = `${days} 天未備份`;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+/* =========================================================
+   Navigation
+========================================================= */
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderAll();
+}
+
+function renderAll() {
+  renderKPIs();
+  renderOverviewLoans();
+  refreshCategoryOptions();
+  renderItems();
+  renderLoans();
+  renderBorrowers();
+  renderLogs();
+  updateBackupBadge();
+}
+
+/* =========================================================
+   1. Overview
+========================================================= */
+function renderKPIs() {
+  const totalItems = state.items.length;
+  const totalQty = state.items.reduce((s, i) => s + (i.totalQty || 0), 0);
+  const borrowedQty = state.loans.reduce((s, l) => s + Math.max(0, l.qtyBorrowed - l.qtyReturned), 0);
+  const availQty = state.items.reduce((s, i) => s + (i.status === '正常' ? getItemAvailableQty(i) : 0), 0);
+  const overdueCount = state.loans.filter(l => getLoanStatus(l) === 'overdue').length;
+
+  const cards = [
+    { label: '總品項數', value: totalItems, sub: '項物品規格', color: '#2563eb', action: () => switchTab('items') },
+    { label: '總庫存數量', value: totalQty, sub: '件總庫存', color: '#475569', action: () => switchTab('items') },
+    { label: '目前可借數量', value: availQty, sub: '件正常可借', color: '#16a34a', action: () => { switchTab('items'); document.getElementById('itemStatusFilter').value = 'available'; renderItems(); } },
+    { label: '借出中數量', value: borrowedQty, sub: '件未歸還', color: '#d97706', action: () => { switchTab('loans'); document.getElementById('loanStatusFilter').value = 'borrowed'; renderLoans(); } },
+    { label: '逾期未還筆數', value: overdueCount, sub: overdueCount > 0 ? '請儘速追蹤催還' : '目前無逾期', color: overdueCount > 0 ? '#dc2626' : '#16a34a', action: () => { switchTab('loans'); document.getElementById('loanStatusFilter').value = 'overdue'; renderLoans(); } }
+  ];
+
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = cards.map((c, idx) => `
+    <div class="kpi-card" style="--kpi-color:${c.color}" data-kpi="${idx}">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-value" style="color:${c.color === '#dc2626' ? '#dc2626' : 'var(--text)'}">${c.value}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.kpi-card').forEach((el, idx) => el.onclick = cards[idx].action);
+}
+
+function renderOverviewLoans() {
+  const kw = document.getElementById('ovSearch').value.trim().toLowerCase();
+  const st = document.getElementById('ovStatus').value;
+
+  const list = state.loans
+    .filter(l => (l.qtyBorrowed - l.qtyReturned) > 0)
+    .filter(l => {
+      const s = getLoanStatus(l);
+      if (st === 'overdue') return s === 'overdue';
+      if (st === 'borrowed') return s === 'borrowed' || s === 'partial';
+      return true;
+    })
+    .filter(l => !kw || [l.itemName, l.itemCode, l.borrowerName, l.purpose].some(v => (v || '').toLowerCase().includes(kw)))
+    .sort((a, b) => (getLoanStatus(a) === 'overdue' ? -1 : 1) - (getLoanStatus(b) === 'overdue' ? -1 : 1));
+
+  const tbody = document.getElementById('ovTableBody');
+  const mList = document.getElementById('ovMobileList');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="7">${emptyHtml('目前沒有符合條件的未還借出紀錄')}</td></tr>`;
+    mList.innerHTML = emptyHtml('目前沒有符合條件的未還借出紀錄');
+    return;
+  }
+
+  tbody.innerHTML = list.map(l => {
+    const rem = l.qtyBorrowed - l.qtyReturned;
+    const status = getLoanStatus(l);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(l.itemName)}</strong><div class="mono" style="color:var(--text-muted)">${escapeHtml(l.itemCode)}</div></td>
+        <td>${escapeHtml(l.borrowerName)}</td>
+        <td class="text-center"><strong>${rem}</strong> / ${l.qtyBorrowed}</td>
+        <td style="white-space:nowrap">${fmtDateTime(l.borrowedAt)}</td>
+        <td style="white-space:nowrap; ${status === 'overdue' ? 'color:var(--danger);font-weight:700' : ''}">${fmtDate(l.dueDate)}</td>
+        <td>${loanStatusBadge(status)}</td>
+        <td class="text-right">
+          <div class="row-actions">
+            <button class="btn btn-sm btn-success" onclick="openReturnModal('${l.id}')">歸還</button>
+            <button class="btn btn-sm" onclick="openEditLoanModal('${l.id}')">編輯</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  mList.innerHTML = list.map(l => {
+    const rem = l.qtyBorrowed - l.qtyReturned;
+    const status = getLoanStatus(l);
+    return `
+      <div class="m-card">
+        <div class="m-card-top">
+          <div>
+            <div class="m-card-title">${escapeHtml(l.itemName)}</div>
+            <div class="m-card-sub mono">${escapeHtml(l.itemCode)}・借用人：${escapeHtml(l.borrowerName)}</div>
+          </div>
+          ${loanStatusBadge(status)}
+        </div>
+        <div class="m-card-grid">
+          <div><div class="m-stat-label">未還</div><div class="m-stat-val" style="color:var(--warning)">${rem}</div></div>
+          <div><div class="m-stat-label">借出</div><div class="m-stat-val">${l.qtyBorrowed}</div></div>
+          <div><div class="m-stat-label">預計歸還</div><div class="m-stat-val" style="font-size:13px; ${status === 'overdue' ? 'color:var(--danger)' : ''}">${fmtDate(l.dueDate)}</div></div>
+        </div>
+        ${l.purpose ? `<div class="m-card-meta"><span>用途：${escapeHtml(l.purpose)}</span></div>` : ''}
+        <div class="m-card-actions">
+          <button class="btn btn-sm btn-success" onclick="openReturnModal('${l.id}')">歸還 / 部分歸還</button>
+          <button class="btn btn-sm" onclick="openEditLoanModal('${l.id}')">編輯</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function emptyHtml(text) {
+  return `<div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M3 10h18"/></svg>
+    <p>${escapeHtml(text)}</p>
+  </div>`;
+}
+
+/* =========================================================
+   2. Items
+========================================================= */
+function refreshCategoryOptions() {
+  const cats = [...new Set(state.items.map(i => i.category).filter(Boolean))].sort();
+  const sel = document.getElementById('itemCatFilter');
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">全部分類</option>' + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  sel.value = prev;
+
+  document.getElementById('categoryDatalist').innerHTML = cats.map(c => `<option value="${escapeHtml(c)}">`).join('');
+}
+
+function renderItems() {
+  const kw = document.getElementById('itemSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('itemCatFilter').value;
+  const st = document.getElementById('itemStatusFilter').value;
+
+  const list = state.items.filter(item => {
+    if (cat && item.category !== cat) return false;
+    const avail = getItemAvailableQty(item);
+    if (st === 'available' && (item.status !== '正常' || avail <= 0)) return false;
+    if (st === 'all_out' && avail > 0) return false;
+    if (st === 'disabled' && item.status === '正常') return false;
+    if (kw && ![item.code, item.name, item.category, item.location, item.note].some(v => (v || '').toLowerCase().includes(kw))) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('itemsTableBody');
+  const mList = document.getElementById('itemsMobileList');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="10">${emptyHtml('沒有符合條件的物品')}</td></tr>`;
+    mList.innerHTML = emptyHtml('沒有符合條件的物品');
+    return;
+  }
+
+  const statusBadge = s => s === '正常' ? '<span class="badge badge-success">正常</span>' : (s === '維修中' ? '<span class="badge badge-warning">維修中</span>' : '<span class="badge badge-danger">停用</span>');
+
+  tbody.innerHTML = list.map(i => {
+    const out = getItemBorrowedQty(i.id);
+    const avail = getItemAvailableQty(i);
+    return `
+      <tr>
+        <td class="mono">${escapeHtml(i.code)}</td>
+        <td><strong>${escapeHtml(i.name)}</strong>${i.note ? `<div style="font-size:12px;color:var(--text-muted)">${escapeHtml(i.note)}</div>` : ''}</td>
+        <td>${escapeHtml(i.category || '未分類')}</td>
+        <td>${escapeHtml(i.location || '—')}</td>
+        <td class="text-right"><strong>${i.totalQty}</strong></td>
+        <td class="text-right" style="color:${avail > 0 ? 'var(--success)' : 'var(--danger)'};font-weight:700">${avail}</td>
+        <td class="text-right" style="color:${out > 0 ? 'var(--warning)' : 'var(--text-light)'};font-weight:700">${out}</td>
+        <td>${escapeHtml(i.unit || '個')}</td>
+        <td>${statusBadge(i.status)}</td>
+        <td class="text-right">
+          <div class="row-actions">
+            <button class="btn btn-sm btn-primary" ${avail <= 0 || i.status !== '正常' ? 'disabled' : ''} onclick="openLoanModal('${i.id}')">借出</button>
+            <button class="btn btn-sm" onclick="openQtyModal('${i.id}')">數量</button>
+            <button class="btn btn-sm" onclick="openItemModal('${i.id}')">編輯</button>
+            <button class="btn btn-sm btn-danger-outline" onclick="deleteItem('${i.id}')">刪除</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  mList.innerHTML = list.map(i => {
+    const out = getItemBorrowedQty(i.id);
+    const avail = getItemAvailableQty(i);
+    return `
+      <div class="m-card">
+        <div class="m-card-top">
+          <div>
+            <div class="m-card-title">${escapeHtml(i.name)}</div>
+            <div class="m-card-sub mono">${escapeHtml(i.code)}・${escapeHtml(i.category || '未分類')}</div>
+          </div>
+          ${statusBadge(i.status)}
+        </div>
+        <div class="m-card-grid">
+          <div><div class="m-stat-label">總數 (${escapeHtml(i.unit)})</div><div class="m-stat-val">${i.totalQty}</div></div>
+          <div><div class="m-stat-label">可借</div><div class="m-stat-val" style="color:${avail > 0 ? 'var(--success)' : 'var(--danger)'}">${avail}</div></div>
+          <div><div class="m-stat-label">借出中</div><div class="m-stat-val" style="color:${out > 0 ? 'var(--warning)' : 'var(--text-light)'}">${out}</div></div>
+        </div>
+        <div class="m-card-meta">
+          <span>位置：${escapeHtml(i.location || '—')}</span>
+          ${i.note ? `<span>備註：${escapeHtml(i.note)}</span>` : ''}
+        </div>
+        <div class="m-card-actions">
+          <button class="btn btn-sm btn-primary" ${avail <= 0 || i.status !== '正常' ? 'disabled' : ''} onclick="openLoanModal('${i.id}')">借出</button>
+          <button class="btn btn-sm" onclick="openQtyModal('${i.id}')">調數量</button>
+          <button class="btn btn-sm" onclick="openItemModal('${i.id}')">編輯</button>
+          <button class="btn btn-sm btn-danger-outline" onclick="deleteItem('${i.id}')">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function generateItemCode() {
+  const nums = state.items.map(i => {
+    const m = (i.code || '').match(/(\d+)$/);
+    return m ? parseInt(m[1], 10) : 0;
+  });
+  const next = (nums.length ? Math.max(...nums) : 0) + 1;
+  return 'IT-' + String(next).padStart(3, '0');
+}
+
+function openItemModal(id = '') {
+  const isEdit = !!id;
+  document.getElementById('itemModalTitle').textContent = isEdit ? '編輯物品' : '新增物品';
+  document.getElementById('itemId').value = id;
+  document.getElementById('itemInitialQtyGroup').style.display = isEdit ? 'none' : 'flex';
+
+  if (isEdit) {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('itemCode').value = item.code || '';
+    document.getElementById('itemName').value = item.name || '';
+    document.getElementById('itemCategory').value = item.category || '';
+    document.getElementById('itemLocation').value = item.location || '';
+    document.getElementById('itemUnit').value = item.unit || '個';
+    document.getElementById('itemStatus').value = item.status || '正常';
+    document.getElementById('itemNote').value = item.note || '';
+  } else {
+    document.getElementById('itemCode').value = '';
+    document.getElementById('itemName').value = '';
+    document.getElementById('itemCategory').value = '';
+    document.getElementById('itemLocation').value = '';
+    document.getElementById('itemTotalQty').value = 1;
+    document.getElementById('itemUnit').value = '個';
+    document.getElementById('itemStatus').value = '正常';
+    document.getElementById('itemNote').value = '';
+  }
+  openModal('itemModal');
+}
+
+function saveItem() {
+  const id = document.getElementById('itemId').value;
+  let code = document.getElementById('itemCode').value.trim();
+  const name = document.getElementById('itemName').value.trim();
+  const category = document.getElementById('itemCategory').value.trim() || '未分類';
+  const location = document.getElementById('itemLocation').value.trim();
+  const unit = document.getElementById('itemUnit').value.trim() || '個';
+  const status = document.getElementById('itemStatus').value;
+  const note = document.getElementById('itemNote').value.trim();
+
+  if (!name) return showToast('請輸入物品名稱', 'warning');
+
+  if (!id) {
+    if (!code) code = generateItemCode();
+    const totalQty = Math.max(0, parseInt(document.getElementById('itemTotalQty').value || '0', 10));
+    const newItem = { id: uid('itm'), code, name, category, location, unit, totalQty, status, note, updatedAt: nowISO() };
+    state.items.push(newItem);
+    addLog('item_add', `${code} ${name}`, `新增物品，初始數量 ${totalQty} ${unit}`, `分類：${category}｜位置：${location || '—'}｜狀態：${status}`);
+    showToast('已新增物品：' + name, 'success');
+  } else {
+    const item = state.items.find(i => i.id === id);
+    if (!item) return;
+    if (!code) code = item.code;
+    const diffs = [];
+    if (item.code !== code) diffs.push(`編號：${item.code} → ${code}`);
+    if (item.name !== name) diffs.push(`品名：${item.name} → ${name}`);
+    if (item.category !== category) diffs.push(`分類：${item.category} → ${category}`);
+    if (item.location !== location) diffs.push(`位置：${item.location || '空'} → ${location || '空'}`);
+    if (item.unit !== unit) diffs.push(`單位：${item.unit} → ${unit}`);
+    if (item.status !== status) diffs.push(`狀態：${item.status} → ${status}`);
+    if (item.note !== note) diffs.push(`備註：${item.note || '空'} → ${note || '空'}`);
+
+    Object.assign(item, { code, name, category, location, unit, status, note, updatedAt: nowISO() });
+    // Sync display names in loans
+    state.loans.forEach(l => { if (l.itemId === id) { l.itemCode = code; l.itemName = name; } });
+    addLog('item_edit', `${code} ${name}`, '編輯物品基本資料', diffs.length ? diffs.join('；') : '無實質欄位變更');
+    showToast('已儲存物品變更', 'success');
+  }
+
+  saveState();
+  closeModal('itemModal');
+  renderAll();
+}
+
+function openQtyModal(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  const out = getItemBorrowedQty(id);
+  document.getElementById('qtyItemId').value = id;
+  document.getElementById('qtyMode').value = 'add';
+  document.getElementById('qtyAmount').value = 1;
+  document.getElementById('qtyReason').value = '';
+  document.getElementById('qtyOperator').value = '';
+  document.getElementById('qtyItemSummary').innerHTML = `<strong>${escapeHtml(item.code)} ${escapeHtml(item.name)}</strong><br>目前總數量：<strong>${item.totalQty}</strong> ${escapeHtml(item.unit)}｜已借出：<strong>${out}</strong>｜可借：<strong>${item.totalQty - out}</strong>`;
+  updateQtyPreview();
+  openModal('qtyModal');
+}
+
+function updateQtyPreview() {
+  const item = state.items.find(i => i.id === document.getElementById('qtyItemId').value);
+  if (!item) return;
+  const out = getItemBorrowedQty(item.id);
+  const mode = document.getElementById('qtyMode').value;
+  const amt = parseInt(document.getElementById('qtyAmount').value || '0', 10);
+  let nextTotal = item.totalQty;
+  if (mode === 'add') nextTotal = item.totalQty + amt;
+  else if (mode === 'sub') nextTotal = item.totalQty - amt;
+  else nextTotal = amt;
+
+  const el = document.getElementById('qtyPreview');
+  if (nextTotal < out) {
+    el.style.color = 'var(--danger)';
+    el.textContent = `⚠ 調整後總數 (${nextTotal}) 小於目前已借出數 (${out})，無法儲存！`;
+  } else {
+    el.style.color = 'var(--primary)';
+    el.textContent = `預覽：總數將由 ${item.totalQty} 變更為 ${nextTotal} ${item.unit}（可借數將為 ${nextTotal - out}）`;
+  }
+}
+
+function saveQtyAdjust() {
+  const id = document.getElementById('qtyItemId').value;
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  const out = getItemBorrowedQty(id);
+  const mode = document.getElementById('qtyMode').value;
+  const amt = parseInt(document.getElementById('qtyAmount').value || '0', 10);
+  const reason = document.getElementById('qtyReason').value.trim();
+  const op = document.getElementById('qtyOperator').value.trim();
+
+  if (isNaN(amt) || amt < 0) return showToast('請輸入有效數量', 'warning');
+  if (!reason) return showToast('請輸入變動原因', 'warning');
+
+  const oldTotal = item.totalQty;
+  let newTotal = oldTotal;
+  let modeLabel = '';
+  if (mode === 'add') { newTotal = oldTotal + amt; modeLabel = `增加 +${amt}`; }
+  else if (mode === 'sub') { newTotal = oldTotal - amt; modeLabel = `減少 -${amt}`; }
+  else { newTotal = amt; modeLabel = `盤點修正為 ${amt}`; }
+
+  if (newTotal < out) return showToast(`調整後總數量不可小於已借出數量 (${out})`, 'danger');
+
+  item.totalQty = newTotal;
+  item.updatedAt = nowISO();
+  const diffNum = newTotal - oldTotal;
+  addLog('qty_adjust', `${item.code} ${item.name}`, `${modeLabel}（${oldTotal} → ${newTotal} ${item.unit}，差額 ${diffNum >= 0 ? '+' : ''}${diffNum}）`, `原因：${reason}${op ? '｜經手人：' + op : ''}`);
+  saveState();
+  closeModal('qtyModal');
+  renderAll();
+  showToast('庫存數量已調整', 'success');
+}
+
+function deleteItem(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  const out = getItemBorrowedQty(id);
+  if (out > 0) {
+    return showToast(`此物品仍有 ${out} ${item.unit} 借出中，請先歸還後再刪除！`, 'danger', 4000);
+  }
+  askConfirm('刪除物品', `確定要刪除「${item.code} ${item.name}」嗎？刪除動作將寫入異動紀錄。`, () => {
+    state.items = state.items.filter(i => i.id !== id);
+    addLog('item_delete', `${item.code} ${item.name}`, `刪除物品（原總數 ${item.totalQty} ${item.unit}）`, `分類：${item.category}`);
+    saveState();
+    renderAll();
+    showToast('已刪除物品', 'success');
+  });
+}
+
+/* =========================================================
+   3. Loans
+========================================================= */
+function renderLoans() {
+  const kw = document.getElementById('loanSearch').value.trim().toLowerCase();
+  const st = document.getElementById('loanStatusFilter').value;
+
+  const list = state.loans
+    .filter(l => {
+      const s = getLoanStatus(l);
+      if (st !== 'all' && s !== st) return false;
+      if (kw && ![l.itemName, l.itemCode, l.borrowerName, l.purpose, l.returnNote].some(v => (v || '').toLowerCase().includes(kw))) return false;
+      return true;
+    })
+    .sort((a, b) => new Date(b.borrowedAt) - new Date(a.borrowedAt));
+
+  const tbody = document.getElementById('loansTableBody');
+  const mList = document.getElementById('loansMobileList');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8">${emptyHtml('沒有符合條件的借還紀錄')}</td></tr>`;
+    mList.innerHTML = emptyHtml('沒有符合條件的借還紀錄');
+    return;
+  }
+
+  tbody.innerHTML = list.map(l => {
+    const rem = l.qtyBorrowed - l.qtyReturned;
+    const status = getLoanStatus(l);
+    return `
+      <tr>
+        <td><strong>${escapeHtml(l.itemName)}</strong><div class="mono" style="color:var(--text-muted)">${escapeHtml(l.itemCode)}</div></td>
+        <td>${escapeHtml(l.borrowerName)}</td>
+        <td class="text-center">${l.qtyBorrowed} / ${l.qtyReturned} / <strong style="color:${rem > 0 ? 'var(--warning)' : 'var(--success)'}">${rem}</strong></td>
+        <td style="white-space:nowrap">${fmtDateTime(l.borrowedAt)}</td>
+        <td style="white-space:nowrap; ${status === 'overdue' ? 'color:var(--danger);font-weight:700' : ''}">${fmtDate(l.dueDate)}</td>
+        <td>${escapeHtml(l.purpose || '—')}${l.returnNote ? `<div style="font-size:12px;color:var(--success)">歸還備註：${escapeHtml(l.returnNote)}</div>` : ''}</td>
+        <td>${loanStatusBadge(status)}</td>
+        <td class="text-right">
+          <div class="row-actions">
+            ${rem > 0 ? `<button class="btn btn-sm btn-success" onclick="openReturnModal('${l.id}')">歸還</button>` : ''}
+            <button class="btn btn-sm" onclick="openEditLoanModal('${l.id}')">編輯</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  mList.innerHTML = list.map(l => {
+    const rem = l.qtyBorrowed - l.qtyReturned;
+    const status = getLoanStatus(l);
+    return `
+      <div class="m-card">
+        <div class="m-card-top">
+          <div>
+            <div class="m-card-title">${escapeHtml(l.itemName)}</div>
+            <div class="m-card-sub mono">${escapeHtml(l.itemCode)}・${escapeHtml(l.borrowerName)}</div>
+          </div>
+          ${loanStatusBadge(status)}
+        </div>
+        <div class="m-card-grid">
+          <div><div class="m-stat-label">借出</div><div class="m-stat-val">${l.qtyBorrowed}</div></div>
+          <div><div class="m-stat-label">已還</div><div class="m-stat-val" style="color:var(--success)">${l.qtyReturned}</div></div>
+          <div><div class="m-stat-label">未還</div><div class="m-stat-val" style="color:${rem > 0 ? 'var(--warning)' : 'var(--text-light)'}">${rem}</div></div>
+        </div>
+        <div class="m-card-meta">
+          <span>借出：${fmtDateTime(l.borrowedAt)}</span>
+          <span>應還：${fmtDate(l.dueDate)}</span>
+          ${l.purpose ? `<span>用途：${escapeHtml(l.purpose)}</span>` : ''}
+          ${l.returnNote ? `<span>歸還備註：${escapeHtml(l.returnNote)}</span>` : ''}
+        </div>
+        <div class="m-card-actions">
+          ${rem > 0 ? `<button class="btn btn-sm btn-success" onclick="openReturnModal('${l.id}')">歸還 / 部分歸還</button>` : ''}
+          <button class="btn btn-sm" onclick="openEditLoanModal('${l.id}')">編輯</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function refreshBorrowerDatalist() {
+  document.getElementById('borrowerDatalist').innerHTML = state.borrowers
+    .filter(b => b.status !== '停用')
+    .map(b => `<option value="${escapeHtml(b.name)}">`).join('');
+}
+
+function openLoanModal(preItemId = '') {
+  refreshBorrowerDatalist();
+  const sel = document.getElementById('loanItemId');
+  sel.innerHTML = state.items.map(i => {
+    const avail = getItemAvailableQty(i);
+    const dis = (avail <= 0 || i.status !== '正常') ? 'disabled' : '';
+    return `<option value="${i.id}" ${dis}>${escapeHtml(i.code)} ${escapeHtml(i.name)}（可借 ${avail} ${escapeHtml(i.unit)}）${i.status !== '正常' ? ' - ' + i.status : ''}</option>`;
+  }).join('');
+  if (preItemId) sel.value = preItemId;
+  document.getElementById('loanQty').value = 1;
+  document.getElementById('loanDate').value = toLocalDatetimeInput();
+  document.getElementById('loanBorrowerInput').value = '';
+  document.getElementById('newBorrowerDept').value = '';
+  document.getElementById('newBorrowerPhone').value = '';
+  document.getElementById('newBorrowerFields').style.display = 'none';
+  document.getElementById('loanDueDate').value = '';
+  document.getElementById('loanPurpose').value = '';
+  onLoanItemChange();
+  openModal('loanModal');
+}
+
+function onLoanItemChange() {
+  const item = state.items.find(i => i.id === document.getElementById('loanItemId').value);
+  const hint = document.getElementById('loanItemAvailHint');
+  if (!item) { hint.textContent = ''; return; }
+  const avail = getItemAvailableQty(item);
+  hint.textContent = `目前可借數量：${avail} ${item.unit}（總數 ${item.totalQty}）`;
+  document.getElementById('loanQty').max = avail;
+}
+
+function onBorrowerInputChange() {
+  const name = document.getElementById('loanBorrowerInput').value.trim();
+  const exists = state.borrowers.some(b => b.name === name);
+  document.getElementById('newBorrowerFields').style.display = (name && !exists) ? 'block' : 'none';
+}
+
+function saveLoanOut() {
+  const itemId = document.getElementById('loanItemId').value;
+  const item = state.items.find(i => i.id === itemId);
+  if (!item) return showToast('請選擇物品', 'warning');
+  if (item.status !== '正常') return showToast('此物品目前非正常狀態，不可借出', 'danger');
+
+  const avail = getItemAvailableQty(item);
+  const qty = parseInt(document.getElementById('loanQty').value || '0', 10);
+  if (isNaN(qty) || qty < 1) return showToast('借出數量至少為 1', 'warning');
+  if (qty > avail) return showToast(`借出數量超過可借上限 (${avail})`, 'danger');
+
+  const borrowerName = document.getElementById('loanBorrowerInput').value.trim();
+  if (!borrowerName) return showToast('請輸入或選擇借用人員', 'warning');
+
+  let borrower = state.borrowers.find(b => b.name === borrowerName);
+  if (!borrower) {
+    borrower = {
+      id: uid('brw'),
+      name: borrowerName,
+      dept: document.getElementById('newBorrowerDept').value.trim(),
+      phone: document.getElementById('newBorrowerPhone').value.trim(),
+      status: '啟用',
+      updatedAt: nowISO()
+    };
+    state.borrowers.push(borrower);
+    addLog('borrower_change', borrower.name, '借出登記時自動新增借用人員', `${borrower.dept || ''} ${borrower.phone || ''}`.trim());
+  }
+
+  const borrowedAtVal = document.getElementById('loanDate').value;
+  const borrowedAt = borrowedAtVal ? new Date(borrowedAtVal).toISOString() : nowISO();
+  const dueDate = document.getElementById('loanDueDate').value;
+  const purpose = document.getElementById('loanPurpose').value.trim();
+
+  const loan = {
+    id: uid('ln'),
+    itemId: item.id, itemCode: item.code, itemName: item.name,
+    borrowerId: borrower.id, borrowerName: borrower.name,
+    qtyBorrowed: qty, qtyReturned: 0,
+    borrowedAt, dueDate, purpose, returnNote: '', updatedAt: nowISO()
+  };
+  state.loans.unshift(loan);
+  addLog('loan_out', `${item.code} ${item.name}`, `${borrower.name} 借出 ${qty} ${item.unit}`, `預計歸還：${dueDate || '未定'}｜用途：${purpose || '—'}`);
+  saveState();
+  closeModal('loanModal');
+  renderAll();
+  showToast(`已登記借出：${item.name} × ${qty}`, 'success');
+}
+
+function openReturnModal(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const rem = loan.qtyBorrowed - loan.qtyReturned;
+  document.getElementById('returnLoanId').value = loanId;
+  document.getElementById('returnSummary').innerHTML = `<strong>${escapeHtml(loan.itemName)}</strong>（${escapeHtml(loan.borrowerName)}）<br>借出總量：<strong>${loan.qtyBorrowed}</strong>｜已歸還：<strong>${loan.qtyReturned}</strong>｜未還量：<strong>${rem}</strong>`;
+  document.getElementById('returnQty').value = rem;
+  document.getElementById('returnQty').max = rem;
+  document.getElementById('returnDate').value = toLocalDatetimeInput();
+  document.getElementById('returnNote').value = '';
+  openModal('returnModal');
+}
+
+function saveLoanReturn() {
+  const loan = state.loans.find(l => l.id === document.getElementById('returnLoanId').value);
+  if (!loan) return;
+  const rem = loan.qtyBorrowed - loan.qtyReturned;
+  const qty = parseInt(document.getElementById('returnQty').value || '0', 10);
+  if (isNaN(qty) || qty < 1 || qty > rem) return showToast(`歸還數量須介於 1 ~ ${rem}`, 'warning');
+
+  const retDateVal = document.getElementById('returnDate').value;
+  const note = document.getElementById('returnNote').value.trim();
+
+  loan.qtyReturned += qty;
+  loan.returnedAt = retDateVal ? new Date(retDateVal).toISOString() : nowISO();
+  if (note) loan.returnNote = loan.returnNote ? `${loan.returnNote}；${note}` : note;
+  loan.updatedAt = nowISO();
+
+  const fullDone = loan.qtyReturned >= loan.qtyBorrowed;
+  addLog('loan_return', `${loan.itemCode} ${loan.itemName}`, `${loan.borrowerName} 歸還 ${qty}（${fullDone ? '已全部歸還' : '部分歸還，尚欠 ' + (loan.qtyBorrowed - loan.qtyReturned)}）`, note ? `備註：${note}` : '');
+  saveState();
+  closeModal('returnModal');
+  renderAll();
+  showToast(fullDone ? '已全部歸還' : `已登記部分歸還 (${qty})`, 'success');
+}
+
+function openEditLoanModal(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  refreshBorrowerDatalist();
+  document.getElementById('editLoanId').value = loanId;
+  document.getElementById('editLoanItemInfo').innerHTML = `<strong>${escapeHtml(loan.itemCode)} ${escapeHtml(loan.itemName)}</strong>（已歸還：${loan.qtyReturned}）`;
+  document.getElementById('editLoanBorrower').value = loan.borrowerName;
+  document.getElementById('editLoanQty').value = loan.qtyBorrowed;
+  document.getElementById('editLoanDueDate').value = loan.dueDate || '';
+  document.getElementById('editLoanPurpose').value = loan.purpose || '';
+  const item = state.items.find(i => i.id === loan.itemId);
+  const maxQty = item ? (getItemAvailableQty(item) + loan.qtyBorrowed) : loan.qtyBorrowed;
+  document.getElementById('editLoanQtyHint').textContent = `合理範圍：${Math.max(1, loan.qtyReturned)} ~ ${maxQty}`;
+  openModal('editLoanModal');
+}
+
+function saveEditLoan() {
+  const loan = state.loans.find(l => l.id === document.getElementById('editLoanId').value);
+  if (!loan) return;
+  const borrowerName = document.getElementById('editLoanBorrower').value.trim();
+  const newQty = parseInt(document.getElementById('editLoanQty').value || '0', 10);
+  const dueDate = document.getElementById('editLoanDueDate').value;
+  const purpose = document.getElementById('editLoanPurpose').value.trim();
+
+  if (!borrowerName) return showToast('借用人員不可為空', 'warning');
+  if (newQty < Math.max(1, loan.qtyReturned)) return showToast(`借出總量不可小於已歸還量 (${loan.qtyReturned})`, 'danger');
+  const item = state.items.find(i => i.id === loan.itemId);
+  if (item) {
+    const maxQty = getItemAvailableQty(item) + loan.qtyBorrowed;
+    if (newQty > maxQty) return showToast(`借出總量不可超過可用上限 (${maxQty})`, 'danger');
+  }
+
+  const diffs = [];
+  if (loan.borrowerName !== borrowerName) diffs.push(`借用人：${loan.borrowerName} → ${borrowerName}`);
+  if (loan.qtyBorrowed !== newQty) diffs.push(`借出數：${loan.qtyBorrowed} → ${newQty}`);
+  if ((loan.dueDate || '') !== dueDate) diffs.push(`應還日：${loan.dueDate || '未定'} → ${dueDate || '未定'}`);
+  if ((loan.purpose || '') !== purpose) diffs.push(`用途：${loan.purpose || '空'} → ${purpose || '空'}`);
+
+  loan.borrowerName = borrowerName;
+  loan.qtyBorrowed = newQty;
+  loan.dueDate = dueDate;
+  loan.purpose = purpose;
+  loan.updatedAt = nowISO();
+
+  addLog('loan_edit', `${loan.itemCode} ${loan.itemName}`, '修改借還紀錄', diffs.length ? diffs.join('；') : '無實質變更');
+  saveState();
+  closeModal('editLoanModal');
+  renderAll();
+  showToast('已更新借還紀錄', 'success');
+}
+
+/* =========================================================
+   4. Borrowers
+========================================================= */
+function renderBorrowers() {
+  const kw = document.getElementById('borrowerSearch').value.trim().toLowerCase();
+  const list = state.borrowers.filter(b => !kw || [b.name, b.dept, b.phone].some(v => (v || '').toLowerCase().includes(kw)));
+
+  const tbody = document.getElementById('borrowersTableBody');
+  const mList = document.getElementById('borrowersMobileList');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8">${emptyHtml('尚無符合條件的人員')}</td></tr>`;
+    mList.innerHTML = emptyHtml('尚無符合條件的人員');
+    return;
+  }
+
+  const statsOf = b => {
+    const loans = state.loans.filter(l => l.borrowerName === b.name);
+    const active = loans.reduce((s, l) => s + Math.max(0, l.qtyBorrowed - l.qtyReturned), 0);
+    const overdue = loans.filter(l => getLoanStatus(l) === 'overdue').length;
+    return { total: loans.length, active, overdue };
+  };
+
+  tbody.innerHTML = list.map(b => {
+    const st = statsOf(b);
+    return `
+      <tr>
+        <td><a href="javascript:void(0)" style="color:var(--primary);font-weight:700;text-decoration:none" onclick="openBorrowerDetail('${b.id}')">${escapeHtml(b.name)}</a></td>
+        <td>${escapeHtml(b.dept || '—')}</td>
+        <td>${escapeHtml(b.phone || '—')}</td>
+        <td>${b.status === '停用' ? '<span class="badge badge-neutral">停用</span>' : '<span class="badge badge-success">啟用</span>'}</td>
+        <td class="text-center"><strong>${st.active}</strong></td>
+        <td class="text-center" style="${st.overdue > 0 ? 'color:var(--danger);font-weight:700' : ''}">${st.overdue}</td>
+        <td class="text-center">${st.total}</td>
+        <td class="text-right">
+          <div class="row-actions">
+            <button class="btn btn-sm" onclick="openBorrowerDetail('${b.id}')">明細</button>
+            <button class="btn btn-sm" onclick="openBorrowerModal('${b.id}')">編輯</button>
+            <button class="btn btn-sm btn-danger-outline" onclick="deleteBorrower('${b.id}')">刪除</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  mList.innerHTML = list.map(b => {
+    const st = statsOf(b);
+    return `
+      <div class="m-card">
+        <div class="m-card-top">
+          <div>
+            <div class="m-card-title">${escapeHtml(b.name)}</div>
+            <div class="m-card-sub">${escapeHtml(b.dept || '未填部門')}・${escapeHtml(b.phone || '未填電話')}</div>
+          </div>
+          ${b.status === '停用' ? '<span class="badge badge-neutral">停用</span>' : '<span class="badge badge-success">啟用</span>'}
+        </div>
+        <div class="m-card-grid">
+          <div><div class="m-stat-label">目前借出</div><div class="m-stat-val">${st.active}</div></div>
+          <div><div class="m-stat-label">逾期</div><div class="m-stat-val" style="${st.overdue > 0 ? 'color:var(--danger)' : ''}">${st.overdue}</div></div>
+          <div><div class="m-stat-label">歷史次數</div><div class="m-stat-val">${st.total}</div></div>
+        </div>
+        <div class="m-card-actions">
+          <button class="btn btn-sm btn-primary" onclick="openBorrowerDetail('${b.id}')">借用明細</button>
+          <button class="btn btn-sm" onclick="openBorrowerModal('${b.id}')">編輯</button>
+          <button class="btn btn-sm btn-danger-outline" onclick="deleteBorrower('${b.id}')">刪除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openBorrowerModal(id = '') {
+  document.getElementById('borrowerModalTitle').textContent = id ? '編輯人員' : '新增借用人員';
+  document.getElementById('borrowerId').value = id;
+  if (id) {
+    const b = state.borrowers.find(x => x.id === id);
+    if (!b) return;
+    document.getElementById('borrowerName').value = b.name || '';
+    document.getElementById('borrowerDept').value = b.dept || '';
+    document.getElementById('borrowerPhone').value = b.phone || '';
+    document.getElementById('borrowerStatus').value = b.status || '啟用';
+  } else {
+    document.getElementById('borrowerName').value = '';
+    document.getElementById('borrowerDept').value = '';
+    document.getElementById('borrowerPhone').value = '';
+    document.getElementById('borrowerStatus').value = '啟用';
+  }
+  openModal('borrowerModal');
+}
+
+function saveBorrower() {
+  const id = document.getElementById('borrowerId').value;
+  const name = document.getElementById('borrowerName').value.trim();
+  const dept = document.getElementById('borrowerDept').value.trim();
+  const phone = document.getElementById('borrowerPhone').value.trim();
+  const status = document.getElementById('borrowerStatus').value;
+  if (!name) return showToast('請輸入姓名', 'warning');
+
+  if (!id) {
+    state.borrowers.push({ id: uid('brw'), name, dept, phone, status, updatedAt: nowISO() });
+    addLog('borrower_change', name, '新增借用人員', `${dept || ''} ${phone || ''}`.trim());
+    showToast('已新增人員：' + name, 'success');
+  } else {
+    const b = state.borrowers.find(x => x.id === id);
+    if (!b) return;
+    const oldName = b.name;
+    Object.assign(b, { name, dept, phone, status, updatedAt: nowISO() });
+    if (oldName !== name) state.loans.forEach(l => { if (l.borrowerId === id) l.borrowerName = name; });
+    addLog('borrower_change', name, '編輯人員資料', `${oldName !== name ? '姓名：' + oldName + '→' + name + '；' : ''}狀態：${status}`);
+    showToast('已儲存人員資料', 'success');
+  }
+  saveState();
+  closeModal('borrowerModal');
+  renderAll();
+}
+
+function deleteBorrower(id) {
+  const b = state.borrowers.find(x => x.id === id);
+  if (!b) return;
+  const active = state.loans.filter(l => l.borrowerName === b.name && (l.qtyBorrowed - l.qtyReturned) > 0).length;
+  if (active > 0) return showToast(`「${b.name}」尚有 ${active} 筆未還借出，建議改為「停用」或先完成歸還！`, 'warning', 4200);
+  askConfirm('刪除人員', `確定要刪除「${b.name}」嗎？`, () => {
+    state.borrowers = state.borrowers.filter(x => x.id !== id);
+    addLog('borrower_change', b.name, '刪除人員資料', '');
+    saveState();
+    renderAll();
+    showToast('已刪除人員', 'success');
+  });
+}
+
+function openBorrowerDetail(id) {
+  const b = state.borrowers.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('bdTitle').textContent = `${b.name} 的借用明細`;
+  const loans = state.loans.filter(l => l.borrowerName === b.name).sort((a, b) => new Date(b.borrowedAt) - new Date(a.borrowedAt));
+  const body = document.getElementById('bdBody');
+  if (!loans.length) {
+    body.innerHTML = emptyHtml('此人員尚無借還紀錄');
+  } else {
+    body.innerHTML = loans.map(l => {
+      const rem = l.qtyBorrowed - l.qtyReturned;
+      const s = getLoanStatus(l);
+      return `
+        <div class="m-card" style="margin-bottom:10px">
+          <div class="m-card-top">
+            <div>
+              <div class="m-card-title">${escapeHtml(l.itemName)} <span class="mono" style="font-size:12px;color:var(--text-muted)">${escapeHtml(l.itemCode)}</span></div>
+              <div class="m-card-sub">借出：${fmtDateTime(l.borrowedAt)}・應還：${fmtDate(l.dueDate)}</div>
+            </div>
+            ${loanStatusBadge(s)}
+          </div>
+          <div style="font-size:13px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span>借出 ${l.qtyBorrowed} / 已還 ${l.qtyReturned} / 未還 <strong>${rem}</strong> ${l.purpose ? '・用途：' + escapeHtml(l.purpose) : ''}</span>
+            ${rem > 0 ? `<button class="btn btn-sm btn-success" onclick="closeModal('borrowerDetailModal'); openReturnModal('${l.id}')">歸還</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  openModal('borrowerDetailModal');
+}
+
+/* =========================================================
+   5. Audit Logs
+========================================================= */
+function renderLogs() {
+  const kw = document.getElementById('logSearch').value.trim().toLowerCase();
+  const type = document.getElementById('logTypeFilter').value;
+  const dStart = document.getElementById('logDateStart').value;
+  const dEnd = document.getElementById('logDateEnd').value;
+
+  const list = state.logs.filter(l => {
+    if (type !== 'all' && l.type !== type) return false;
+    const dStr = (l.timestamp || '').slice(0, 10);
+    if (dStart && dStr < dStart) return false;
+    if (dEnd && dStr > dEnd) return false;
+    if (kw && ![l.target, l.detail, l.diff].some(v => (v || '').toLowerCase().includes(kw))) return false;
+    return true;
+  });
+
+  document.getElementById('logsCountInfo').textContent = `共 ${list.length} 筆異動紀錄（稽核日誌不可單筆刪除）`;
+
+  const tbody = document.getElementById('logsTableBody');
+  const mList = document.getElementById('logsMobileList');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="4">${emptyHtml('沒有符合條件的異動紀錄')}</td></tr>`;
+    mList.innerHTML = emptyHtml('沒有符合條件的異動紀錄');
+    return;
+  }
+
+  const slice = list.slice(0, 300);
+  tbody.innerHTML = slice.map(l => `
+    <tr>
+      <td class="mono" style="white-space:nowrap">${fmtDateTime(l.timestamp)}</td>
+      <td>${logTypeBadge(l.type)}</td>
+      <td><strong>${escapeHtml(l.target)}</strong></td>
+      <td class="log-detail">${escapeHtml(l.detail)}${l.diff ? `<div class="log-diff">${escapeHtml(l.diff)}</div>` : ''}</td>
+    </tr>
+  `).join('');
+
+  mList.innerHTML = slice.map(l => `
+    <div class="m-card">
+      <div class="m-card-top">
+        <div class="mono" style="font-size:12px;color:var(--text-muted)">${fmtDateTime(l.timestamp)}</div>
+        ${logTypeBadge(l.type)}
+      </div>
+      <div class="m-card-title" style="font-size:14px">${escapeHtml(l.target)}</div>
+      <div class="log-detail" style="margin-top:4px">${escapeHtml(l.detail)}</div>
+      ${l.diff ? `<div class="log-diff">${escapeHtml(l.diff)}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+/* =========================================================
+   Excel / CSV Import & Export (Online SheetJS + Offline Fallback)
+========================================================= */
+function triggerExcelImport() {
+  document.getElementById('excelFileInput').value = '';
+  document.getElementById('excelFileInput').click();
+}
+
+function normalizeHeader(h) {
+  const s = String(h || '').trim().toLowerCase();
+  if (/編號|sku|code|id|料號/.test(s)) return 'code';
+  if (/名稱|品名|物品|name|item/.test(s)) return 'name';
+  if (/分類|類別|cat/.test(s)) return 'category';
+  if (/數量|總數|庫存|qty|stock/.test(s)) return 'totalQty';
+  if (/單位|unit/.test(s)) return 'unit';
+  if (/位置|存放|loc/.test(s)) return 'location';
+  if (/狀態|status/.test(s)) return 'status';
+  if (/備註|說明|note|remark/.test(s)) return 'note';
+  return null;
+}
+
+function mapRowsToItems(aoa) {
+  if (!aoa || aoa.length < 2) return [];
+  const headers = aoa[0].map(normalizeHeader);
+  const items = [];
+  for (let i = 1; i < aoa.length; i++) {
+    const row = aoa[i];
+    if (!row || row.every(c => String(c || '').trim() === '')) continue;
+    const obj = { code: '', name: '', category: '未分類', totalQty: 1, unit: '個', location: '', status: '正常', note: '' };
+    headers.forEach((key, idx) => {
+      if (!key) return;
+      const val = String(row[idx] ?? '').trim();
+      if (key === 'totalQty') obj.totalQty = Math.max(0, parseInt(val || '0', 10) || 0);
+      else if (val !== '') obj[key] = val;
+    });
+    if (!obj.name) continue;
+    if (!['正常', '維修中', '停用'].includes(obj.status)) obj.status = '正常';
+    items.push(obj);
+  }
+  return items;
+}
+
+function parseCSVText(text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [], cell = '', inQuotes = false;
+  for (let i = 0; i < clean.length; i++) {
+    const ch = clean[i], next = clean[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') inQuotes = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+async function handleExcelFileSelect(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  try {
+    let aoa = [];
+    if (typeof XLSX !== 'undefined' && (ext === 'xlsx' || ext === 'xls')) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+    } else if (ext === 'csv') {
+      const text = await file.text();
+      if (text.includes('\uFFFD')) showToast('偵測到可能為 Big5 編碼，請先另存為 UTF-8 CSV', 'warning', 4500);
+      aoa = parseCSVText(text);
+    } else if (ext === 'xlsx') {
+      aoa = await parseXlsxOffline(file);
+    } else {
+      return showToast('離線狀態不支援舊版 .xls，請改用 .xlsx 或 UTF-8 .csv', 'warning', 4500);
+    }
+
+    pendingExcelRows = mapRowsToItems(aoa);
+    if (!pendingExcelRows.length) return showToast('檔案中找不到可匯入的有效物品資料（請確認表頭含「品名」）', 'warning', 4000);
+
+    document.getElementById('excelPreviewInfo').innerHTML = `檔案「<strong>${escapeHtml(file.name)}</strong>」已解析完成，共識別出 <strong>${pendingExcelRows.length}</strong> 筆物品資料（下方預覽前 10 筆）：`;
+    document.getElementById('excelPreviewBody').innerHTML = pendingExcelRows.slice(0, 10).map(r => `
+      <tr>
+        <td class="mono">${escapeHtml(r.code || '(自動)')}</td>
+        <td>${escapeHtml(r.name)}</td>
+        <td>${escapeHtml(r.category)}</td>
+        <td>${r.totalQty}</td>
+        <td>${escapeHtml(r.unit)}</td>
+        <td>${escapeHtml(r.location)}</td>
+        <td>${escapeHtml(r.status)}</td>
+      </tr>
+    `).join('');
+    openModal('excelPreviewModal');
+  } catch (err) {
+    showToast('解析檔案失敗：' + err.message, 'danger', 4500);
+  }
+}
+
+/* Minimal offline .xlsx parser using browser DecompressionStream */
+async function parseXlsxOffline(file) {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const dv = new DataView(buf.buffer);
+  const files = {};
+  let offset = 0;
+  while (offset + 30 < buf.length) {
+    if (dv.getUint32(offset, true) !== 0x04034b50) break;
+    const method = dv.getUint16(offset + 8, true);
+    const compSize = dv.getUint32(offset + 18, true);
+    const nameLen = dv.getUint16(offset + 26, true);
+    const extraLen = dv.getUint16(offset + 28, true);
+    const name = new TextDecoder().decode(buf.subarray(offset + 30, offset + 30 + nameLen));
+    const dataStart = offset + 30 + nameLen + extraLen;
+    const compData = buf.subarray(dataStart, dataStart + compSize);
+    if (name === 'xl/sharedStrings.xml' || name === 'xl/worksheets/sheet1.xml') {
+      let raw;
+      if (method === 0) raw = compData;
+      else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(compData); writer.close();
+        raw = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else {
+        throw new Error('瀏覽器不支援離線解壓縮 .xlsx，請改匯入 UTF-8 CSV');
+      }
+      files[name] = new TextDecoder().decode(raw);
+    }
+    offset = dataStart + compSize;
+  }
+  const parser = new DOMParser();
+  const shared = [];
+  if (files['xl/sharedStrings.xml']) {
+    const doc = parser.parseFromString(files['xl/sharedStrings.xml'], 'text/xml');
+    doc.querySelectorAll('si').forEach(si => shared.push(Array.from(si.querySelectorAll('t')).map(t => t.textContent).join('')));
+  }
+  if (!files['xl/worksheets/sheet1.xml']) throw new Error('找不到工作表資料');
+  const sdoc = parser.parseFromString(files['xl/worksheets/sheet1.xml'], 'text/xml');
+  const aoa = [];
+  sdoc.querySelectorAll('sheetData > row').forEach(r => {
+    const row = [];
+    r.querySelectorAll('c').forEach(c => {
+      const t = c.getAttribute('t');
+      const v = c.querySelector('v')?.textContent || '';
+      const val = t === 's' ? (shared[parseInt(v, 10)] || '') : (c.querySelector('is t')?.textContent || v);
+      row.push(val);
+    });
+    aoa.push(row);
+  });
+  return aoa;
+}
+
+function confirmExcelImport() {
+  const mode = document.getElementById('excelDuplicateMode').value;
+  let added = 0, updated = 0, skipped = 0;
+
+  pendingExcelRows.forEach(row => {
+    const existing = state.items.find(i => (row.code && i.code === row.code) || i.name === row.name);
+    if (!existing) {
+      state.items.push({
+        id: uid('itm'),
+        code: row.code || generateItemCode(),
+        name: row.name,
+        category: row.category || '未分類',
+        location: row.location || '',
+        unit: row.unit || '個',
+        totalQty: row.totalQty || 0,
+        status: row.status || '正常',
+        note: row.note || '',
+        updatedAt: nowISO()
+      });
+      added++;
+    } else if (mode === 'skip') {
+      skipped++;
+    } else if (mode === 'overwrite') {
+      const out = getItemBorrowedQty(existing.id);
+      Object.assign(existing, {
+        category: row.category || existing.category,
+        location: row.location || existing.location,
+        unit: row.unit || existing.unit,
+        status: row.status || existing.status,
+        note: row.note || existing.note,
+        totalQty: Math.max(out, row.totalQty),
+        updatedAt: nowISO()
+      });
+      updated++;
+    } else if (mode === 'add_qty') {
+      existing.totalQty += row.totalQty;
+      existing.updatedAt = nowISO();
+      updated++;
+    }
+  });
+
+  addLog('excel_import', 'Excel 批次匯入', `新增 ${added} 筆、更新 ${updated} 筆、略過 ${skipped} 筆`, `重複處理策略：${mode}`);
+  saveState();
+  closeModal('excelPreviewModal');
+  renderAll();
+  showToast(`匯入完成：新增 ${added}、更新 ${updated}、略過 ${skipped}`, 'success', 4000);
+}
+
+function exportAoa(aoa, baseFilename) {
+  if (typeof XLSX !== 'undefined') {
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    downloadBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${baseFilename}.xlsx`);
+  } else {
+    const csv = '\uFEFF' + aoa.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `${baseFilename}.csv`);
+    showToast('離線模式：已自動匯出 UTF-8 CSV（Excel 可直接開啟）', 'success');
+  }
+}
+
+function downloadExcelTemplate() {
+  const aoa = [
+    ['物品編號', '品名', '分類', '總數量', '單位', '存放位置', '狀態', '備註'],
+    ['IT-101', '範例：水平儀', '量測儀器', 2, '台', '工具室 B 櫃', '正常', '含收納盒']
+  ];
+  exportAoa(aoa, '物品匯入範本');
+}
+
+function exportItemsExcel() {
+  const aoa = [
+    ['物品編號', '品名', '分類', '存放位置', '總數量', '可借數量', '借出中數量', '單位', '狀態', '備註'],
+    ...state.items.map(i => [i.code, i.name, i.category, i.location, i.totalQty, getItemAvailableQty(i), getItemBorrowedQty(i), i.unit, i.status, i.note])
+  ];
+  exportAoa(aoa, `物品庫存清單_${todayDateStr()}`);
+}
+
+function exportLogsExcel() {
+  const aoa = [
+    ['時間', '類型', '對象/摘要', '詳細內容', '變更差異'],
+    ...state.logs.map(l => [fmtDateTime(l.timestamp), l.type, l.target, l.detail, l.diff])
+  ];
+  exportAoa(aoa, `物品異動紀錄_${todayDateStr()}`);
+}
+
+/* =========================================================
+   Backup & Settings
+========================================================= */
+function openBackupModal() {
+  const rawLen = (localStorage.getItem(STORAGE_KEY) || '').length;
+  const kb = (rawLen * 2 / 1024).toFixed(1);
+  const pct = Math.min(100, (rawLen * 2 / (5 * 1024 * 1024)) * 100).toFixed(1);
+
+  document.getElementById('backupStats').innerHTML = `
+    <div class="stat-mini"><div class="v">${state.items.length}</div><div class="k">物品數</div></div>
+    <div class="stat-mini"><div class="v">${state.borrowers.length}</div><div class="k">人員數</div></div>
+    <div class="stat-mini"><div class="v">${state.loans.length}</div><div class="k">借還筆數</div></div>
+    <div class="stat-mini"><div class="v">${state.logs.length}</div><div class="k">異動紀錄</div></div>
+  `;
+  document.getElementById('backupStorageInfo').innerHTML = `
+    已使用本機空間：約 <strong>${kb} KB</strong>（約占 5MB 的 ${pct}%）｜上次備份時間：<strong>${state.meta.lastBackupAt ? fmtDateTime(state.meta.lastBackupAt) : '尚未備份'}</strong>
+  `;
+  openModal('backupModal');
+}
+
+function exportBackupJson() {
+  state.meta.lastBackupAt = nowISO();
+  saveState();
+  const payload = { version: SCHEMA_VERSION, exportedAt: nowISO(), data: state };
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const fname = `物品借還系統備份_${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), fname);
+  showToast('已匯出 JSON 備份檔', 'success');
+}
+
+async function handleBackupFileSelect(ev) {
+  const file = ev.target.files[0];
+  ev.target.value = '';
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    const data = parsed.data || parsed;
+    if (!Array.isArray(data.items) || !Array.isArray(data.loans)) throw new Error('檔案格式不符');
+    pendingBackupData = data;
+    document.getElementById('restorePreviewInfo').innerHTML = `
+      匯出時間：<strong>${parsed.exportedAt ? fmtDateTime(parsed.exportedAt) : '未知'}</strong><br>
+      內含資料：物品 <strong>${data.items.length}</strong> 筆、人員 <strong>${(data.borrowers || []).length}</strong> 位、借還 <strong>${data.loans.length}</strong> 筆、異動 <strong>${(data.logs || []).length}</strong> 筆。
+    `;
+    openModal('restorePreviewModal');
+  } catch (e) {
+    showToast('讀取備份檔失敗：' + e.message, 'danger');
+  }
+}
+
+function confirmRestoreBackup() {
+  if (!pendingBackupData) return;
+  const mode = document.getElementById('restoreMode').value;
+  if (mode === 'overwrite') {
+    state = {
+      items: pendingBackupData.items || [],
+      borrowers: pendingBackupData.borrowers || [],
+      loans: pendingBackupData.loans || [],
+      logs: pendingBackupData.logs || [],
+      meta: pendingBackupData.meta || { lastBackupAt: nowISO(), initialized: true }
+    };
+    addLog('system', '備份還原', '執行完全覆蓋還原', '');
+  } else {
+    const mergeById = (cur, inc) => {
+      const map = new Map(cur.map(x => [x.id, x]));
+      (inc || []).forEach(x => {
+        if (!map.has(x.id) || (x.updatedAt && (!map.get(x.id).updatedAt || x.updatedAt > map.get(x.id).updatedAt))) {
+          map.set(x.id, x);
+        }
+      });
+      return Array.from(map.values());
+    };
+    state.items = mergeById(state.items, pendingBackupData.items);
+    state.borrowers = mergeById(state.borrowers, pendingBackupData.borrowers);
+    state.loans = mergeById(state.loans, pendingBackupData.loans);
+    const logMap = new Map(state.logs.map(l => [l.id, l]));
+    (pendingBackupData.logs || []).forEach(l => { if (!logMap.has(l.id)) logMap.set(l.id, l); });
+    state.logs = Array.from(logMap.values()).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    addLog('system', '備份還原', '執行智慧合併還原', '');
+  }
+  pendingBackupData = null;
+  saveState();
+  closeModal('restorePreviewModal');
+  closeModal('backupModal');
+  renderAll();
+  showToast('備份資料還原成功！', 'success');
+}
+
+function confirmLoadDemo() {
+  askConfirm('重新載入示範資料', '這將覆蓋目前的本機資料並重新載入 6 筆示範物品，確定繼續嗎？', () => {
+    loadDemoData(true);
+    closeModal('backupModal');
+  }, '確定載入');
+}
+
+function confirmClearAll() {
+  askConfirm('清空所有資料', '⚠️ 警告：所有物品、人員、借還與異動紀錄都將永久清空！建議先匯出 JSON 備份。確定要清空嗎？', () => {
+    state = { items: [], borrowers: [], loans: [], logs: [], meta: { lastBackupAt: null, initialized: true } };
+    addLog('system', '清空資料', '使用者清空所有本機資料', '');
+    saveState();
+    renderAll();
+    closeModal('backupModal');
+    showToast('已清空所有資料', 'success');
+  }, '確定清空');
+}
+
+/* =========================================================
+   Init
+========================================================= */
+loadState();
+renderAll();
+</script>
+</body>
+</html>
